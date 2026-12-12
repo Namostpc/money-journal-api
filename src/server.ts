@@ -1,0 +1,1 @@
+console.log("money-journal-api: TypeScript OK")
