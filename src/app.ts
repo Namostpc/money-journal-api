@@ -1,6 +1,7 @@
 import { DataSource } from "typeorm";
 import { config } from "./config";
 import Fastify, { type FastifyError } from "fastify";
+import { healthRoute } from "./modules";
 import Joi from "joi";
 import { AppError } from "./lib";
 
@@ -57,5 +58,7 @@ export function buildApp(db: DataSource) {
       .status(404)
       .send({ error: { code: "NOT_FOUND", message: "Route not found" } }),
   );
+
+  app.register(healthRoute);
   return app;
 }
