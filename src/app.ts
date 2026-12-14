@@ -1,10 +1,9 @@
 import { DataSource } from "typeorm";
 import { config } from "./config";
 import Fastify, { type FastifyError } from "fastify";
-import { healthRoute } from "./modules";
-import Joi from "joi";
-import { AppError } from "./lib";
-
+import { healthRoute, authRoute } from "./modules";
+import * as Joi from 'joi'
+import { AppError } from "./utils";
 declare module "fastify" {
   interface FastifyInstance {
     db: DataSource;
@@ -14,6 +13,7 @@ declare module "fastify" {
 export function buildApp(db: DataSource) {
   const app = Fastify({ logger: { level: config.logLevel } });
   app.decorate("db", db);
+  app.decorateRequest("auth", null);
   app.setValidatorCompiler(
     ({ schema }) =>
       (data) =>
@@ -60,5 +60,6 @@ export function buildApp(db: DataSource) {
   );
 
   app.register(healthRoute);
+  app.register(authRoute, {prefix: "/auth"});
   return app;
 }

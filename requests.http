@@ -1,0 +1,30 @@
+@base = http://localhost:3000
+
+### Health
+GET {{base}}/health
+
+### Register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "namo@mail.com",
+  "username": "namo",
+  "password": "Secret12!"
+}
+
+### Login
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "namo",
+  "password": "Secret12!"
+}
+
+### ใช้ token จาก login (ใช้ตอนทำ /me และ /auth/sessions)
+@token = {{login.response.body.token}}
+
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}

@@ -1,6 +1,7 @@
+import path from "node:path";
 import { config } from '../config'
 import { DataSource } from 'typeorm'
-import path from "node:path";
+import { Users, Session } from '../entities'
 
 export const AppDataSource = new DataSource({
     type: "postgres",
@@ -8,8 +9,6 @@ export const AppDataSource = new DataSource({
     synchronize: false,
     migrationsRun: true,
     logging:["error", "warn"],
-    entities: [],
+    entities: [Users, Session],
     migrations: [path.join(__dirname, "migrations/*.{ts,js}")],
 });
-
-export default AppDataSource;
