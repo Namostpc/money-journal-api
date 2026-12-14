@@ -12,7 +12,6 @@ declare module "fastify" {
 // use for protecting routes that require authentication
 export const authenticate: preHandlerAsyncHookHandler = async (request) => {
   const header = request.headers.authorization;
-  console.log("Authorization header:", header);
   const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
   if (!token) throw new AppError(401, "UNAUTHORIZED", "Missing token");
 

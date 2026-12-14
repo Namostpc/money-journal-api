@@ -33,6 +33,7 @@ export const authRoute: FastifyPluginAsync = async (app) => {
     },
   );
 
+  // preHandler is handling before going into the route handler.
   app.get("/me", { preHandler: authenticate }, async (req) => {
     const {id, username, email, created_at} = req.auth!.user
     return {id, username, email, created_at}
