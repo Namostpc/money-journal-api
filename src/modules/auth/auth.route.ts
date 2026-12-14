@@ -2,6 +2,7 @@ import { FastifyPluginAsync } from "fastify";
 import { AuthService } from "./auth.service";
 import { bodyRegisterSchema, bodyLoginSchema } from "./auth.schema";
 import { BodyLogin, BodyRegister } from "./auth.types";
+import { authenticate } from "./auth.hook";
 
 export const authRoute: FastifyPluginAsync = async (app) => {
   const service = new AuthService(app.db);
@@ -31,4 +32,9 @@ export const authRoute: FastifyPluginAsync = async (app) => {
       return reply.send(login);
     },
   );
+
+  app.get("/me", { preHandler: authenticate }, async (req) => {
+    const {id, username, email, created_at} = req.auth!.user
+    return {id, username, email, created_at}
+  });
 };

@@ -4,6 +4,7 @@ import {
   AppError,
   generateToken,
   hashPassword,
+  hashToken,
   verifyPassword,
 } from "../../utils";
 import { Users, Session } from "../../entities";
@@ -83,8 +84,8 @@ export class AuthService {
 
     await this.loginSession.save({
       user: checkExisting,
-      token: token,
-      deviceName: userAgent,
+      token: hashToken(token),
+      device_name: userAgent,
       expired_at: expireDate,
     });
 

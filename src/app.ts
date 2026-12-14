@@ -13,6 +13,7 @@ declare module "fastify" {
 export function buildApp(db: DataSource) {
   const app = Fastify({ logger: { level: config.logLevel } });
   app.decorate("db", db);
+  app.decorateRequest("auth", null);
   app.setValidatorCompiler(
     ({ schema }) =>
       (data) =>
