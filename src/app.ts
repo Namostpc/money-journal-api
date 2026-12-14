@@ -1,10 +1,9 @@
 import { DataSource } from "typeorm";
 import { config } from "./config";
 import Fastify, { type FastifyError } from "fastify";
-import { healthRoute } from "./modules";
-import Joi from "joi";
-import { AppError } from "./lib";
-
+import { healthRoute, authRoute } from "./modules";
+import * as Joi from 'joi'
+import { AppError } from "./utils";
 declare module "fastify" {
   interface FastifyInstance {
     db: DataSource;
@@ -60,5 +59,6 @@ export function buildApp(db: DataSource) {
   );
 
   app.register(healthRoute);
+  app.register(authRoute, {prefix: "/auth"});
   return app;
 }
