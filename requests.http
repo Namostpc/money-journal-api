@@ -52,5 +52,9 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "My second Account"
+  "name": "My first Account for namo2"
 }
+
+### delete account me
+DELETE {{base}}/account/7
+Authorization: Bearer {{token}}
