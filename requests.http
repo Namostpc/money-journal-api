@@ -41,3 +41,16 @@ Authorization: Bearer {{token}}
 ### logout all
 POST {{base}}/auth/logout-all
 Authorization: Bearer {{token}}
+
+### get account me
+GET {{base}}/account/me?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### create account
+POST {{base}}/account/create
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "My second Account"
+}
