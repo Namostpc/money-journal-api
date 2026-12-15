@@ -1,5 +1,7 @@
 import { DataSource } from "typeorm";
 import { BodyRegister, BodyLogin } from "./auth.types";
+import { PaginationParams, toSkipTake } from "../../utils";
+import { MoreThan } from "typeorm";
 import {
   AppError,
   generateToken,
@@ -90,5 +92,33 @@ export class AuthService {
     });
 
     return { token, expireDate };
+  }
+
+  async listSession(
+    userId: number,
+    sessionId: number,
+    pagination: PaginationParams,
+  ) {
+    const session = await this.loginSession.find({
+      where: { user_id: userId, expired_at: MoreThan(new Date()) },
+      order: { created_at: "DESC", id: "DESC" },
+      ...toSkipTake(pagination),
+    });
+
+    return session.map((s) => ({
+      id: s.id,
+      device_name: s.device_name,
+      created_at: s.created_at,
+      expired_at: s.expired_at,
+      current: s.id === sessionId,
+    }));
+  }
+
+  async logout(sessionId: number) {
+    await this.loginSession.delete({ id: sessionId });
+  }
+
+  async logoutAllDevice(userId: number) {
+    await this.loginSession.delete({ user_id: userId });
   }
 }
