@@ -5,10 +5,12 @@ import {
   CreateDateColumn,
   ManyToOne,
   JoinColumn,
+  Unique,
 } from "typeorm";
 import { Users } from "./user.entity";
 
 @Entity("accounts")
+@Unique(["user_id", "name"])
 export class Accounts {
   @PrimaryGeneratedColumn()
   id: number;
