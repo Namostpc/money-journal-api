@@ -25,7 +25,7 @@ GET {{base}}/category/?page=1&limit=10
 Authorization: Bearer {{token}}
 
 ### Get Transactions Me
-GET {{base}}/transactions/me?page=1&limit=10
+GET {{base}}/transactions/me?year=2024&month=6&category_id=7&page=1&limit=10
 Authorization: Bearer {{token}}
 
 
@@ -35,8 +35,8 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "account_id": 1,
-  "category_id": 7,
+  "account_id": 6,
+  "category_id": 8,
   "amount": 100,
   "date": "2024-06-01",
   "note": "Sample transaction"
