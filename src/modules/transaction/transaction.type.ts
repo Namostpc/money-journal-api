@@ -9,8 +9,16 @@ export interface CreateTransactionBody {
 }
 
 export interface TransactionFilter extends PaginationParams {
-    year?: number;
-    month?: number;
-    account_id?: number;
-    category_id?: number;
+  year?: number;
+  month?: number;
+  account_id?: number;
+  category_id?: number;
 }
+
+export interface SummaryFilter {
+  year?: number;
+  month?: number;
+  account_id?: number;
+  category_id?: number;
+}
+export interface TransactionFilter extends PaginationParams, SummaryFilter {}

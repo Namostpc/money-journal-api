@@ -33,7 +33,13 @@ export class Transactions {
   @JoinColumn({ name: "category_id" })
   category: Categories;
 
-  @Column({ type: "numeric", precision: 12, scale: 2 }) amount: string;
+  @Column({
+    type: "numeric",
+    precision: 12,
+    scale: 2,
+    transformer: { to: (v: number) => v, from: (v: string) => Number(v) },
+  })
+  amount: number;
   @Column({ type: "date" }) date: string;
   @Column({ type: "text", nullable: true }) note: string | null;
   @Column({ type: "varchar", length: 255, nullable: true }) slip_path:
