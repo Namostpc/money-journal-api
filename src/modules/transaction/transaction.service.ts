@@ -1,7 +1,11 @@
 import { Between, DataSource, FindOptionsWhere } from "typeorm";
 import { Transactions, Accounts, Categories } from "../../entities";
 import { AppError, toSkipTake } from "../../utils";
-import { CreateTransactionBody, TransactionFilter } from "./transaction.type";
+import {
+  CreateTransactionBody,
+  SummaryFilter,
+  TransactionFilter,
+} from "./transaction.type";
 
 export class TransactionService {
   constructor(private readonly dataSource: DataSource) {}
@@ -35,7 +39,7 @@ export class TransactionService {
       user_id: userId,
       account_id: body.account_id,
       category_id: body.category_id,
-      amount: String(body.amount),
+      amount: body.amount,
       date: body.date,
       note: body.note ?? null,
     });
@@ -74,7 +78,21 @@ export class TransactionService {
     return { message: "Transaction deleted successfully" };
   }
 
-  private buildWhere(userId: number, f: TransactionFilter) {
+  async getSummary(userId: number, filter: SummaryFilter) {
+    const where = this.buildWhere(userId, filter);
+    const income =
+      (await this.transactionRepository.sum("amount", {
+        ...where,
+        category: { type: "income" },
+      })) ?? 0;
+    const expense =
+      (await this.transactionRepository.sum("amount", {
+        ...where,
+        category: { type: "expense" },
+      })) ?? 0;
+    return { income, expense, balance: Number((income - expense).toFixed(2)) };
+  }
+  private buildWhere(userId: number, f: SummaryFilter) {
     const where: FindOptionsWhere<Transactions> = { user_id: userId };
     if (f.account_id) where.account_id = f.account_id;
     if (f.category_id) where.category_id = f.category_id;

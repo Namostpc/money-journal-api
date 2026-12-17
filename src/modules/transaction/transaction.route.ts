@@ -2,10 +2,11 @@ import { FastifyPluginAsync } from "fastify";
 import {
   createTransactionSchema,
   listTransactionSchema,
+  summarySchema,
 } from "./transaction.schema";
 import { authenticate } from "../auth/auth.hook";
 import { TransactionService } from "./transaction.service";
-import { CreateTransactionBody, TransactionFilter } from "./transaction.type";
+import { CreateTransactionBody, SummaryFilter, TransactionFilter } from "./transaction.type";
 import { idParamSchema } from "../account";
 
 export const transactionRoute: FastifyPluginAsync = async (app) => {
@@ -47,5 +48,15 @@ export const transactionRoute: FastifyPluginAsync = async (app) => {
       );
       return reply.send(result);
     },
+  );
+
+  app.get(
+    "/summary",
+    { preHandler: authenticate, schema: { querystring: summarySchema } },
+    async (req) =>
+      transactionService.getSummary(
+        req.auth!.user.id,
+        req.query as SummaryFilter,
+      ),
   );
 };

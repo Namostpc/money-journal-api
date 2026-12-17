@@ -36,12 +36,17 @@ Content-Type: application/json
 
 {
   "account_id": 6,
-  "category_id": 8,
+  "category_id": 18,
   "amount": 100,
   "date": "2024-06-01",
-  "note": "Sample transaction"
+  "note": "Sample transaction expense"
 }
 
 ### Delete Transaction
 DELETE {{base}}/transactions/3
+Authorization: Bearer {{token}}
+
+
+### Get Transaction Summary
+GET {{base}}/transactions/summary
 Authorization: Bearer {{token}}

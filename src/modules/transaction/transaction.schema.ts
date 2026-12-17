@@ -10,9 +10,12 @@ export const createTransactionSchema = Joi.object({
 });
 
 
-export const  listTransactionSchema = paginationSchema.keys({
+const filterKeys = {
     year: Joi.number().integer().min(2000).max(2100),
     month: Joi.number().integer().min(1).max(12),
     account_id: Joi.number().integer().positive(),
     category_id: Joi.number().integer().positive()
-}).with("month", "year");
+}
+
+export const summarySchema = Joi.object(filterKeys).with("month", "year");
+export const listTransactionSchema = paginationSchema.keys(filterKeys).with("month", "year");
