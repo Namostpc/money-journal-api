@@ -1,5 +1,10 @@
 import { DataSource } from "typeorm";
-import { AppError, PaginationParams, toSkipTake } from "../../utils";
+import {
+  AppError,
+  PaginationParams,
+  toSkipTake,
+  maskProfanity,
+} from "../../utils";
 import { CreateAccountBody } from "./account.type";
 import { Accounts } from "../../entities";
 
@@ -30,10 +35,11 @@ export class AccountService {
   }
 
   async createAccount(userId: number, body: CreateAccountBody) {
+    const maskedName = maskProfanity(body.name);
     const findExistingAccount = await this.accountRepository.findOne({
       where: {
         user_id: userId,
-        name: body.name,
+        name: maskedName,
       },
     });
 
@@ -44,10 +50,9 @@ export class AccountService {
         "Account with this name already exists",
       );
     }
-
     const createAccount = this.accountRepository.create({
       user_id: userId,
-      name: body.name,
+      name: maskedName,
     });
     return this.accountRepository.save(createAccount);
   }

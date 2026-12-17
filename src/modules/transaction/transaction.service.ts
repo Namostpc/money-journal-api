@@ -1,6 +1,6 @@
 import { Between, DataSource, FindOptionsWhere } from "typeorm";
 import { Transactions, Accounts, Categories } from "../../entities";
-import { AppError, toSkipTake } from "../../utils";
+import { AppError, toSkipTake, maskProfanity } from "../../utils";
 import {
   CreateTransactionBody,
   SummaryFilter,
@@ -41,7 +41,7 @@ export class TransactionService {
       category_id: body.category_id,
       amount: body.amount,
       date: body.date,
-      note: body.note ?? null,
+      note: body.note ? maskProfanity(body.note) : null,
     });
     const savedTransaction = await this.transactionRepository.save(transaction);
     const resultFormat = {

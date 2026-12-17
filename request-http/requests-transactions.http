@@ -39,7 +39,7 @@ Content-Type: application/json
   "category_id": 18,
   "amount": 100,
   "date": "2024-06-01",
-  "note": "Sample transaction expense"
+  "note": "Fuck this transaction"
 }
 
 ### Delete Transaction

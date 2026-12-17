@@ -1,7 +1,7 @@
 import { DataSource } from "typeorm";
 import { Categories } from "../../entities";
 import { CategoryRequestBody } from "./category.type";
-import { AppError, PaginationParams, toSkipTake } from "../../utils";
+import { AppError, maskProfanity, PaginationParams, toSkipTake } from "../../utils";
 
 export class CategoryService {
   constructor(private readonly dataSource: DataSource) {}
@@ -29,10 +29,11 @@ export class CategoryService {
   }
 
   async createCategory(userId: number, body: CategoryRequestBody) {
+    const maskedName = maskProfanity(body.name);
     const findExistingCategory = await this.categoryRepository.findOne({
       where: {
         user_id: userId,
-        name: body.name,
+        name: maskedName,
         type: body.type,
       },
     });
@@ -42,7 +43,7 @@ export class CategoryService {
     }
     const newCategory = this.categoryRepository.create({
       user_id: userId,
-      name: body.name,
+      name: maskedName,
       type: body.type,
     });
     await this.categoryRepository.save(newCategory);
