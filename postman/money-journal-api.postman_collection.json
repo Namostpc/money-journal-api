@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "money-journal-api",
+    "description": "Income and expense journal API. Run \"Auth / Login\" first: it saves the token into the collection variable `token`, which every other request sends as a Bearer token. Ids created by the create requests are saved too (account_id, category_id, transaction_id).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "username", "value": "demo-user" },
+    { "key": "email", "value": "demo@example.com" },
+    { "key": "password", "value": "Passw0rd!" },
+    { "key": "token", "value": "" },
+    { "key": "account_id", "value": "1" },
+    { "key": "category_id", "value": "1" },
+    { "key": "transaction_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/auth/sessions?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "sessions"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10", "description": "10, 20, 50 or 100" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"] }
+          }
+        },
+        {
+          "name": "Logout all devices",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/auth/logout-all", "host": ["{{base_url}}"], "path": ["auth", "logout-all"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "List accounts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/account/me?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["account", "me"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10", "description": "10, 20, 50 or 100" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('account_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Cash\"\n}" },
+            "url": { "raw": "{{base_url}}/account/create", "host": ["{{base_url}}"], "path": ["account", "create"] }
+          }
+        },
+        {
+          "name": "Delete account",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/account/{{account_id}}", "host": ["{{base_url}}"], "path": ["account", "{{account_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/category?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["category"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10", "description": "10, 20, 50 or 100" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('category_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Food\",\n  \"type\": \"expense\"\n}" },
+            "url": { "raw": "{{base_url}}/category/create", "host": ["{{base_url}}"], "path": ["category", "create"] },
+            "description": "type is income or expense"
+          }
+        },
+        {
+          "name": "Delete category",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/category/{{category_id}}", "host": ["{{base_url}}"], "path": ["category", "{{category_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Create transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('transaction_id', pm.response.json().transaction.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"category_id\": {{category_id}},\n  \"amount\": 120.5,\n  \"date\": \"2026-12-17\",\n  \"note\": \"Lunch\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/transactions/create", "host": ["{{base_url}}"], "path": ["transactions", "create"] }
+          }
+        },
+        {
+          "name": "List transactions (with filters)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions/me?page=1&limit=10&year=2026&month=12&account_id={{account_id}}&category_id={{category_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "me"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10", "description": "10, 20, 50 or 100" },
+                { "key": "year", "value": "2026" },
+                { "key": "month", "value": "12", "description": "1-12, needs year" },
+                { "key": "account_id", "value": "{{account_id}}", "disabled": true },
+                { "key": "category_id", "value": "{{category_id}}", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions/summary?year=2026&month=12",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "summary"],
+              "query": [
+                { "key": "year", "value": "2026" },
+                { "key": "month", "value": "12", "description": "1-12, needs year" },
+                { "key": "account_id", "value": "{{account_id}}", "disabled": true },
+                { "key": "category_id", "value": "{{category_id}}", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload slip",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "slip", "type": "file", "src": [], "description": "JPEG or PNG, max 5 MB. Pick a file before sending." }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}/slip",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}", "slip"]
+            }
+          }
+        },
+        {
+          "name": "Delete transaction",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+@base = http://localhost:3000
+
+### Health
+GET {{base}}/health
+
+### Login
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "namo",
+  "password": "Secret12!"
+}
+
+### ใช้ token จาก login
+@token = {{login.response.body.token}}
+
+### get account me
+GET {{base}}/account/me?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get All Categories
+GET {{base}}/category/?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get Transactions Me
+GET {{base}}/transactions/me?year=2024&month=6&category_id=18&page=1&limit=10
+Authorization: Bearer {{token}}
+
+
+### Create Transaction
+POST {{base}}/transactions/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "account_id": 6,
+  "category_id": 18,
+  "amount": 1000,
+  "date": "2024-06-01",
+  "note": "Fuck this transaction"
+}
+
+### Delete Transaction
+DELETE {{base}}/transactions/3
+Authorization: Bearer {{token}}
+
+
+### Get Transaction Summary
+GET {{base}}/transactions/summary
+Authorization: Bearer {{token}}
+
+
+### Upload slip
+POST {{base}}/transactions/33/slip
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=SLIP
+
+--SLIP
+Content-Disposition: form-data; name="slip"; filename="slip.png"
+Content-Type: image/png
+
+< ./slip.png
+--SLIP--

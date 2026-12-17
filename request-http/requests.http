@@ -1,0 +1,60 @@
+@base = http://localhost:3000
+
+### Health
+GET {{base}}/health
+
+### Register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "namo@mail.com",
+  "username": "namo",
+  "password": "Secret12!"
+}
+
+### Login
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "namo",
+  "password": "Secret12!"
+}
+
+### ใช้ token จาก login (ใช้ตอนทำ /me และ /auth/sessions)
+@token = {{login.response.body.token}}
+
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### sessions
+GET {{base}}/auth/sessions?page=1&limit=10
+Authorization: Bearer {{token}}
+
+
+### logout
+POST {{base}}/auth/logout
+Authorization: Bearer {{token}}
+
+### logout all
+POST {{base}}/auth/logout-all
+Authorization: Bearer {{token}}
+
+### get account me
+GET {{base}}/account/me?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### create account
+POST {{base}}/account/create
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "My first Account for namo2"
+}
+
+### delete account me
+DELETE {{base}}/account/7
+Authorization: Bearer {{token}}
