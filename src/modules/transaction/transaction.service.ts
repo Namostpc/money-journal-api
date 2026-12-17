@@ -1,7 +1,7 @@
-import { DataSource } from "typeorm";
+import { Between, DataSource, FindOptionsWhere } from "typeorm";
 import { Transactions, Accounts, Categories } from "../../entities";
-import { AppError, PaginationParams, toSkipTake } from "../../utils";
-import { CreateTransactionBody } from "./transaction.type";
+import { AppError, toSkipTake } from "../../utils";
+import { CreateTransactionBody, TransactionFilter } from "./transaction.type";
 
 export class TransactionService {
   constructor(private readonly dataSource: DataSource) {}
@@ -47,14 +47,14 @@ export class TransactionService {
     return resultFormat;
   }
 
-  async getTransactionMe(userId: number, pagination: PaginationParams) {
+  async getTransactionMe(userId: number, filter: TransactionFilter) {
     const existingTransaction = await this.transactionRepository.find({
-      where: { user_id: userId },
+      where: this.buildWhere(userId, filter),
       order: {
-        created_at: "DESC",
+        date: "DESC",
         id: "DESC",
       },
-      ...toSkipTake(pagination)
+      ...toSkipTake(filter),
     });
 
     const resultFormat = {
@@ -72,5 +72,23 @@ export class TransactionService {
     }
     await this.transactionRepository.delete(existingTransaction.id);
     return { message: "Transaction deleted successfully" };
+  }
+
+  private buildWhere(userId: number, f: TransactionFilter) {
+    const where: FindOptionsWhere<Transactions> = { user_id: userId };
+    if (f.account_id) where.account_id = f.account_id;
+    if (f.category_id) where.category_id = f.category_id;
+    if (f.year) {
+      const from = f.month
+        ? `${f.year}-${String(f.month).padStart(2, "0")}-01`
+        : `${f.year}-01-01`;
+
+      // 0 date is the last day of the month
+      const to = f.month
+        ? new Date(Date.UTC(f.year, f.month, 0)).toISOString().slice(0, 10)
+        : `${f.year}-12-31`;
+      where.date = Between(from, to);
+    }
+    return where;
   }
 }
