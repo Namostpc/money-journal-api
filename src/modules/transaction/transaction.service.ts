@@ -6,6 +6,13 @@ import {
   SummaryFilter,
   TransactionFilter,
 } from "./transaction.type";
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+
+const SLIP_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+};
 
 export class TransactionService {
   constructor(private readonly dataSource: DataSource) {}
@@ -108,5 +115,29 @@ export class TransactionService {
       where.date = Between(from, to);
     }
     return where;
+  }
+
+  async uploadSlip(userId: number, id: number, mimetype: string, data: Buffer) {
+    const ext = SLIP_TYPES[mimetype];
+    if (!ext)
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        "Slip must be a JPEG or PNG image",
+      );
+
+    const transaction = await this.transactionRepository.findOne({
+      where: { id, user_id: userId },
+    });
+    if (!transaction)
+      throw new AppError(404, "NOT_FOUND", "Transaction not found");
+
+    await mkdir("uploads", { recursive: true });
+    const slipPath = `uploads/${randomUUID()}.${ext}`;
+    await writeFile(slipPath, data);
+
+    transaction.slip_path = slipPath;
+    await this.transactionRepository.save(transaction);
+    return { message: "Slip uploaded successfully", slip_path: slipPath };
   }
 }

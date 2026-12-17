@@ -6,8 +6,13 @@ import {
 } from "./transaction.schema";
 import { authenticate } from "../auth/auth.hook";
 import { TransactionService } from "./transaction.service";
-import { CreateTransactionBody, SummaryFilter, TransactionFilter } from "./transaction.type";
+import {
+  CreateTransactionBody,
+  SummaryFilter,
+  TransactionFilter,
+} from "./transaction.type";
 import { idParamSchema } from "../account";
+import { AppError } from "../../utils";
 
 export const transactionRoute: FastifyPluginAsync = async (app) => {
   const transactionService = new TransactionService(app.db);
@@ -58,5 +63,21 @@ export const transactionRoute: FastifyPluginAsync = async (app) => {
         req.auth!.user.id,
         req.query as SummaryFilter,
       ),
+  );
+
+  app.post(
+    "/:id/slip",
+    { preHandler: authenticate, schema: { params: idParamSchema } },
+    async (req) => {
+      const file = await req.file();
+      if (!file)
+        throw new AppError(400, "VALIDATION_ERROR", "Slip file is required");
+      return transactionService.uploadSlip(
+        req.auth!.user.id,
+        (req.params as { id: number }).id,
+        file.mimetype,
+        await file.toBuffer(),
+      );
+    },
   );
 };

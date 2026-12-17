@@ -25,7 +25,7 @@ GET {{base}}/category/?page=1&limit=10
 Authorization: Bearer {{token}}
 
 ### Get Transactions Me
-GET {{base}}/transactions/me?year=2024&month=6&category_id=7&page=1&limit=10
+GET {{base}}/transactions/me?year=2024&month=6&category_id=18&page=1&limit=10
 Authorization: Bearer {{token}}
 
 
@@ -37,7 +37,7 @@ Content-Type: application/json
 {
   "account_id": 6,
   "category_id": 18,
-  "amount": 100,
+  "amount": 1000,
   "date": "2024-06-01",
   "note": "Fuck this transaction"
 }
@@ -50,3 +50,16 @@ Authorization: Bearer {{token}}
 ### Get Transaction Summary
 GET {{base}}/transactions/summary
 Authorization: Bearer {{token}}
+
+
+### Upload slip
+POST {{base}}/transactions/33/slip
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=SLIP
+
+--SLIP
+Content-Disposition: form-data; name="slip"; filename="slip.png"
+Content-Type: image/png
+
+< ./slip.png
+--SLIP--

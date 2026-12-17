@@ -6,6 +6,7 @@ import { transactionRoute } from "./modules/transaction";
 import { categoryRoute } from "./modules/category/category.route";
 import * as Joi from 'joi'
 import { AppError } from "./utils";
+import multipart from "@fastify/multipart";
 declare module "fastify" {
   interface FastifyInstance {
     db: DataSource;
@@ -61,6 +62,7 @@ export function buildApp(db: DataSource) {
       .send({ error: { code: "NOT_FOUND", message: "Route not found" } }),
   );
 
+  app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
   app.register(healthRoute);
   app.register(authRoute, {prefix: "/auth"});
   app.register(accountRoute, {prefix: "/account"});
